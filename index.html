@@ -395,8 +395,6 @@ body:before,body:after{display:none!important}
 .divider{background:var(--red);box-shadow:0 0 10px rgba(220,27,38,.55)}
 /* About: highlighted words get a thin red underline */
 .hl{background:linear-gradient(var(--red),var(--red)) 0 100%/100% 2px no-repeat;padding-bottom:1px}
-/* hero: "Orbit Visuals" above the name */
-.hero-brand{margin:0 0 1.1rem}
 </style>
 <style id="ld-css">
 #ld{position:fixed;inset:0;z-index:100000;background:#0a0a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.9rem;transition:opacity .7s ease,visibility .7s;color:#f4f0e8}
@@ -446,8 +444,8 @@ C.useEffect(()=>{if(!("IntersectionObserver"in window)){e(!0);return}let n=new I
 C.useEffect(()=>{let el=a.current,r=1,g=1,raf=0,tick=()=>{r+=(g-r)*.08;let an=el.querySelector(".hm-track")?.getAnimations()[0];if(Math.abs(g-r)>.005){an&&(an.playbackRate=r);raf=requestAnimationFrame(tick)}else{r=g;an&&(an.playbackRate=g);raf=0}},set=v=>{g=v;raf||(raf=requestAnimationFrame(tick))},en=e=>{e.pointerType==="mouse"&&set(.25)},lv=()=>set(1);el.addEventListener("pointerenter",en);el.addEventListener("pointerleave",lv);return()=>{cancelAnimationFrame(raf);el.removeEventListener("pointerenter",en);el.removeEventListener("pointerleave",lv)}},[]);
 let s=i&&!Bl()&&!Os();
 return j.jsx("div",{ref:a,className:"hm","aria-label":"Selected clips",children:j.jsx("div",{className:"hm-track",children:[0,1].flatMap(n=>l.map((f,u)=>j.jsx(HmCard,{p:f,play:s,delay:(n*l.length+u)*350,hidden:n===1},n+"-"+f.id)))})})}
-function ej({onOpen:l}){return j.jsxs("section",{className:"hero",children:[j.jsx("p",{className:"hero-brand mono",children:P.name}),
-j.jsx(ij,{}),
+function ej({onOpen:l}){return j.jsxs("section",{className:"hero",children:[j.jsx(ij,{}),
+j.jsx("p",{className:"hero-brand mono",children:P.name}),
 j.jsx("p",{className:"hero-role",children:"Video editor & motion designer"}),
 j.jsx("p",{className:"hero-tag",children:"Crafting stories through motion & emotion"}),
 j.jsx(HeroMarquee,{items:VR,onOpen:l}),
