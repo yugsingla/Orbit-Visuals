@@ -436,8 +436,7 @@ return j.jsxs("div",{className:"hm-card","aria-hidden":"true",children:[
 id&&j.jsx("img",{src:`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`,onError:e=>{e.currentTarget.src=`https://i.ytimg.com/vi/${id}/hqdefault.jpg`},alt:"",draggable:"false",loading:"lazy"}),
 !id&&p.video&&j.jsx("video",{src:p.video,muted:!0,loop:!0,playsInline:!0,autoPlay:!0}),
 j.jsx("div",{ref:box,className:"hm-yt"+(rdy?" rdy":"")}),
-j.jsx("span",{className:"hm-shade"}),
-j.jsxs("span",{className:"hm-meta mono",children:[p.id]})]})}
+j.jsx("span",{className:"hm-shade"})]})}
 function HeroMarquee({items:l,onOpen:t}){
 let a=C.useRef(null),[i,e]=C.useState(!1);
 C.useEffect(()=>{if(!("IntersectionObserver"in window)){e(!0);return}let n=new IntersectionObserver(([f])=>e(f.isIntersecting),{threshold:.1});return n.observe(a.current),()=>n.disconnect()},[]);
