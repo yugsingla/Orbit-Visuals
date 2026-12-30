@@ -1,6 +1,7 @@
 import { html, useEffect, useRef, useState } from "../lib/react.js";
 import { hero, profile, projects } from "../content.js";
 import { reducedMotion } from "../effects.js";
+import { Planet } from "./Planet.js";
 import { loadYouTubeApi, thumbnailProps, youtubeId } from "../youtube.js";
 
 const PLAYER_OPTIONS = {
@@ -146,6 +147,7 @@ function ClipStrip() {
 export function Hero() {
   return html`
     <section className="hero">
+      <${Planet} />
       <h1>
         <span className="sr-only">${profile.brand}: ${profile.name}, ${hero.role}</span>
         ${profile.brand
