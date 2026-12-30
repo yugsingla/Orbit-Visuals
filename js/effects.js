@@ -5,11 +5,12 @@ export const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 export const hasMouse = () => window.matchMedia("(hover:hover) and (pointer:fine)").matches;
 
 const REVEALS = [
-  [".about .big2,.grade .big2,.contact .big2", "rv-mask"],
-  [".copy,.ct-copy,.ct-info>div,.ct-card", "rv-up"],
-  [".ba,.portrait", "rv-open"],
-  [".stats>div,.tools li", "rv-up"],
+  [".sec .label,.pin .label", "rv-slide"],
+  [".about .big2,.grade .big2", "rv-mask"],
+  [".about .copy,.grade .copy", "rv-up"],
+  [".stats>div", "rv-blur"],
   [".pin .rows li", "rv-row"],
+  [".tools li", "rv-pop"],
 ];
 
 // Fades elements in the first time they scroll into view.
@@ -21,10 +22,10 @@ export function useReveal() {
     for (const [selector, effect] of REVEALS) {
       for (const el of document.querySelectorAll(selector)) {
         const index = Math.min(7, [...el.parentElement.children].indexOf(el));
-        el.style.setProperty("--d", `${index * 70}ms`);
+        el.style.setProperty("--d", `${index * (effect === "rv-pop" ? 55 : 95)}ms`);
         el.classList.add("rv", effect);
         // A masked element is fully clipped, so watch its parent instead.
-        const target = effect === "rv-mask" || effect === "rv-open" ? el.parentElement : el;
+        const target = effect === "rv-mask" ? el.parentElement : el;
         groups.set(target, [...(groups.get(target) || []), el]);
       }
     }

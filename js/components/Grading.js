@@ -49,8 +49,9 @@ export function Grading() {
   return html`
     <section id="grade" className="sec grade">
       <div>
-        <h2 className="big2">Color grading: ${grading.title.toLowerCase()}</h2>
-        <p className="copy">${grading.text}</p>
+        <h2 className="mono label">Color grading</h2>
+        <h3 className="big2">${grading.title}</h3>
+        <p className="muted copy">${grading.text}</p>
       </div>
       <div
         ref=${box}
@@ -64,11 +65,11 @@ export function Grading() {
       >
         <div className="frame">
           <img src=${grading.before} alt="Original log footage, before the grade" draggable="false" />
-          <span className="tag r">Log</span>
+          <span className="mono tag r">Log</span>
         </div>
         <div className="frame" style=${{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
           <img src=${grading.after} alt="The same frame after color grading" draggable="false" />
-          <span className="tag">Graded</span>
+          <span className="mono tag">Graded</span>
         </div>
         <div className="divider" style=${{ left: `${split}%` }}>
           <span className="knob" aria-hidden="true">◂▸</span>

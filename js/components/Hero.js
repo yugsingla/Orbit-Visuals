@@ -84,6 +84,7 @@ function ClipCard({ video, playing, delay }) {
     <div className="hm-card" aria-hidden="true">
       <img ...${thumbnailProps(id)} />
       <div ref=${box} className=${`hm-yt${ready ? " rdy" : ""}`} />
+      <span className="hm-shade" />
     </div>
   `;
 }
@@ -153,15 +154,13 @@ export function Hero() {
           .map(
             (word) => html`
               <span key=${word} className="line" aria-hidden="true">
-                ${[...word].map((letter, i) => html`<span key=${i} className="ch" style=${{ "--i": i }}>${letter}</span>`)}
+                ${[...word].map((letter, i) => html`<span key=${i} className="ch">${letter}</span>`)}
               </span>
             `,
           )}
       </h1>
-      <p className="hero-role">
-        <strong>${profile.name}</strong>
-        <span>${hero.role}</span>
-      </p>
+      <p className="hero-brand mono">${profile.name}</p>
+      <p className="hero-role">${hero.role}</p>
       <p className="hero-tag">${hero.tagline}</p>
       <${ClipStrip} />
       <div className="cta">

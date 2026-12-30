@@ -6,14 +6,17 @@ const highlight = (text) =>
   text.split("**").map((part, i) => (i % 2 ? html`<mark key=${i} className="hl">${part}</mark>` : part));
 
 export function About() {
+  const last = about.paragraphs.length - 1;
+
   return html`
     <section id="about" className="sec about">
       <div className="about-head">
-        <h2 className="big2">${about.title}</h2>
+        <h2 className="mono label">About</h2>
+        <h3 className="big2">${about.title}</h3>
       </div>
       <div className="about-body">
         ${about.paragraphs.map(
-          (text, i) => html`<p key=${i} className="copy">${highlight(text)}</p>`,
+          (text, i) => html`<p key=${i} className=${`copy${i === last ? "" : " muted"}`}>${highlight(text)}</p>`,
         )}
       </div>
       <figure className="portrait">
@@ -23,16 +26,16 @@ export function About() {
         ${about.stats.map(
           ({ label, value }) => html`
             <div key=${label}>
-              <dt>${label}</dt>
+              <dt className="mono muted">${label}</dt>
               <dd className="big">${value}</dd>
             </div>
           `,
         )}
       </dl>
       <div className="wide">
-        <h3 className="tools-title">Tools</h3>
+        <h3 className="mono label">Tools</h3>
         <ul className="tools">
-          ${about.tools.map((tool) => html`<li key=${tool} >${tool}</li>`)}
+          ${about.tools.map((tool) => html`<li key=${tool} className="mono">${tool}</li>`)}
         </ul>
       </div>
     </section>
