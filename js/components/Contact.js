@@ -10,7 +10,7 @@ const handle = (url) => `@${url.replace(/\/+$/, "").split("/").pop()}`;
 
 export function Contact() {
   const details = [
-    ["Email", html`<a href=${`mailto:${profile.email}`}>${profile.email}</a>`],
+    ["Email", html`<a href=${gmail} ...${EXTERNAL}>${profile.email}</a>`],
     ...profile.socials.map((s) => [
       s.label,
       html`<a href=${s.href} ...${EXTERNAL}>${s === instagram ? handle(s.href) : profile.name}</a>`,
@@ -23,7 +23,7 @@ export function Contact() {
     <section id="contact" className="sec contact">
       <div className="ct-main">
         <h2 className="mono label">Contact</h2>
-        <p className="ct-title">${contact.title}</p>
+        <h3 className="ct-title">${contact.title}</h3>
         <p className="ct-copy muted">${contact.text}</p>
         <dl className="ct-info">
           ${details.map(

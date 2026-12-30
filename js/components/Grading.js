@@ -50,7 +50,7 @@ export function Grading() {
     <section id="grade" className="sec grade">
       <div>
         <h2 className="mono label">Color grading</h2>
-        <p className="big2">${grading.title}</p>
+        <h3 className="big2">${grading.title}</h3>
         <p className="muted copy">${grading.text}</p>
       </div>
       <div

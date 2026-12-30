@@ -15,10 +15,11 @@ export const profile = {
 
 export const hero = {
   role: "Video editor & motion designer",
-  tagline: "Crafting stories through motion & emotion",
+  // The faint line at the bottom of the first screen.
+  scroll: "Scroll, the good part is next",
 };
 
-// Shown in the hero clip strip and in "Selected work". Use any YouTube link.
+// Shown in the hero clip strip and in "My best projects". Use any YouTube link.
 export const projects = [
   { id: "01", title: "Brand Video", video: "https://www.youtube.com/watch?v=5wyuVaV00F8" },
   { id: "02", title: "Vox Animation", video: "https://www.youtube.com/watch?v=aBII2gDUi4k" },
@@ -42,12 +43,12 @@ export const grading = {
 };
 
 export const about = {
-  title: "Editor, motion designer, storyteller.",
+  title: "I make stories move.",
   // Words between ** and ** are highlighted.
   paragraphs: [
     "I'm **Yug Singla**, a professional video editor, visual storyteller and creative director with **2 years of experience**.",
     "My journey began with music and lyrical videos, where I specialised in editing and motion graphics. Since then I've grown into sound design, color grading, storytelling, composition, cinematography, art direction, 3D animation and more.",
-    "I take on **freelance work**: brand films, product launches, **motion graphics**, music videos and other creative projects. I just love making art pieces. This work has taught me a lot about social media, branding, audience psychology, and how to make content that genuinely connects with people.",
+    "I take on **freelance work**: brand films, product launches, **motion graphics, music videos and other creative projects**. I just love making art pieces. This work has taught me a lot about social media, branding, audience psychology, and how to make content that genuinely connects with people.",
     "You're investing your time and money, so you should know who you're working with. I want you to feel you're in good hands. Let's work together to tell your story in a way people remember.",
   ],
   stats: [
