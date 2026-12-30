@@ -490,8 +490,8 @@ html.ld-lock .hero * {
 }
 .hero::before {
   background:
-    radial-gradient(38% 46% at 74% 20%, rgba(232, 198, 152, 0.27), rgba(224, 194, 150, 0.09) 52%, transparent),
-    radial-gradient(75% 60% at 92% 0%, rgba(217, 199, 168, 0.14), transparent);
+    radial-gradient(38% 46% at 74% 20%, rgba(232, 198, 152, 0.06), rgba(224, 194, 150, 0.02) 52%, transparent),
+    radial-gradient(75% 60% at 92% 0%, rgba(217, 199, 168, 0.02), transparent);
 }
 .hero::after {
   background:
