@@ -135,7 +135,7 @@ function ClipStrip() {
   const clips = [...projects, ...projects];
 
   return html`
-    <div ref=${ref} className="hm" aria-label="Selected clips">
+    <div ref=${ref} className="hm" role="group" aria-label="Selected clips">
       <div className="hm-track">
         ${clips.map((p, i) => html`<${ClipCard} key=${i} video=${p.video} playing=${playing} delay=${i * 350} />`)}
       </div>
