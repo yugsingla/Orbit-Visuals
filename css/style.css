@@ -372,6 +372,8 @@ html.ld-lock .hero * {
   backdrop-filter: blur(14px);
   -webkit-mask-image: linear-gradient(#000 62%, transparent);
   mask-image: linear-gradient(#000 62%, transparent);
+  /* Not there at the very top, so it doesn't cut across the light in the hero */
+  opacity: min(1, var(--hp, 1) * 7);
 }
 .nav-brand {
   display: flex;
@@ -472,6 +474,30 @@ html.ld-lock .hero * {
 .hero > * {
   position: relative;
   z-index: 1;
+}
+/* Two lights cross behind the title and the cards: cream from the upper right, red from the lower left.
+   They brighten in turn, and fade out at the bottom so the page carries on without an edge. */
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+  animation: shine 9s ease-in-out infinite alternate;
+}
+.hero::before {
+  background:
+    radial-gradient(38% 46% at 74% 20%, rgba(232, 198, 152, 0.27), rgba(224, 194, 150, 0.09) 52%, transparent),
+    radial-gradient(75% 60% at 92% 0%, rgba(217, 199, 168, 0.14), transparent);
+}
+.hero::after {
+  background:
+    radial-gradient(40% 50% at 24% 62%, rgba(220, 27, 38, 0.34), rgba(220, 27, 38, 0.12) 52%, transparent),
+    radial-gradient(70% 70% at 0% 85%, rgba(150, 14, 24, 0.24), transparent);
+  animation-delay: -9s;
 }
 .hero h1 {
   grid-row: 2;
@@ -785,6 +811,7 @@ html.ld-lock .hero * {
   opacity: 0.85;
 }
 .tl-lanes {
+  position: relative;
   display: grid;
   grid-template-rows: var(--video) var(--sound) var(--sound);
   gap: var(--lane-gap);
@@ -828,12 +855,31 @@ html.ld-lock .hero * {
   content: "";
   position: absolute;
   inset: 3px 0;
-  background: var(--accent);
+  background: color-mix(in srgb, #c2474a var(--red-mix, 0%), var(--accent));
   opacity: var(--ink, 0.5);
   transform: scaleY(var(--level, 1));
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28' viewBox='0 0 192 28' preserveAspectRatio='none'%3E%3Crect x='0' y='8' width='2' height='12' rx='1'/%3E%3Crect x='4' y='6' width='2' height='16' rx='1'/%3E%3Crect x='8' y='12' width='2' height='4' rx='1'/%3E%3Crect x='12' y='2' width='2' height='24' rx='1'/%3E%3Crect x='16' y='9' width='2' height='10' rx='1'/%3E%3Crect x='20' y='12' width='2' height='4' rx='1'/%3E%3Crect x='24' y='10' width='2' height='8' rx='1'/%3E%3Crect x='28' y='11' width='2' height='6' rx='1'/%3E%3Crect x='32' y='6' width='2' height='16' rx='1'/%3E%3Crect x='36' y='2' width='2' height='24' rx='1'/%3E%3Crect x='40' y='9' width='2' height='10' rx='1'/%3E%3Crect x='44' y='4' width='2' height='20' rx='1'/%3E%3Crect x='48' y='11' width='2' height='6' rx='1'/%3E%3Crect x='52' y='9' width='2' height='10' rx='1'/%3E%3Crect x='56' y='12' width='2' height='4' rx='1'/%3E%3Crect x='60' y='9' width='2' height='10' rx='1'/%3E%3Crect x='64' y='4' width='2' height='20' rx='1'/%3E%3Crect x='68' y='8' width='2' height='12' rx='1'/%3E%3Crect x='72' y='10' width='2' height='8' rx='1'/%3E%3Crect x='76' y='4' width='2' height='20' rx='1'/%3E%3Crect x='80' y='10' width='2' height='8' rx='1'/%3E%3Crect x='84' y='11' width='2' height='6' rx='1'/%3E%3Crect x='88' y='10' width='2' height='8' rx='1'/%3E%3Crect x='92' y='2' width='2' height='24' rx='1'/%3E%3Crect x='96' y='10' width='2' height='8' rx='1'/%3E%3Crect x='100' y='10' width='2' height='8' rx='1'/%3E%3Crect x='104' y='12' width='2' height='4' rx='1'/%3E%3Crect x='108' y='12' width='2' height='4' rx='1'/%3E%3Crect x='112' y='9' width='2' height='10' rx='1'/%3E%3Crect x='116' y='9' width='2' height='10' rx='1'/%3E%3Crect x='120' y='10' width='2' height='8' rx='1'/%3E%3Crect x='124' y='10' width='2' height='8' rx='1'/%3E%3Crect x='128' y='8' width='2' height='12' rx='1'/%3E%3Crect x='132' y='6' width='2' height='16' rx='1'/%3E%3Crect x='136' y='9' width='2' height='10' rx='1'/%3E%3Crect x='140' y='9' width='2' height='10' rx='1'/%3E%3Crect x='144' y='10' width='2' height='8' rx='1'/%3E%3Crect x='148' y='9' width='2' height='10' rx='1'/%3E%3Crect x='152' y='4' width='2' height='20' rx='1'/%3E%3Crect x='156' y='8' width='2' height='12' rx='1'/%3E%3Crect x='160' y='12' width='2' height='4' rx='1'/%3E%3Crect x='164' y='6' width='2' height='16' rx='1'/%3E%3Crect x='168' y='4' width='2' height='20' rx='1'/%3E%3Crect x='172' y='10' width='2' height='8' rx='1'/%3E%3Crect x='176' y='10' width='2' height='8' rx='1'/%3E%3Crect x='180' y='8' width='2' height='12' rx='1'/%3E%3Crect x='184' y='11' width='2' height='6' rx='1'/%3E%3Crect x='188' y='6' width='2' height='16' rx='1'/%3E%3C/svg%3E");
   -webkit-mask: var(--wave) var(--phase, 0) 50% / 192px 100% repeat-x;
   mask: var(--wave) var(--phase, 0) 50% / 192px 100% repeat-x;
+}
+/* The client: an outline that fills in as the finished edit reaches them. --got runs from 0 to 1. */
+.tl-client {
+  position: absolute;
+  top: 50%;
+  right: clamp(0.5rem, 3vw, 3.5rem);
+  z-index: 2;
+  width: 5.5rem;
+  margin-top: -3.1rem;
+  opacity: 0;
+}
+.tl-client svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  fill: rgba(217, 199, 168, calc(var(--got, 0) * 0.92));
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 .tl-playhead {
   position: absolute;
@@ -912,6 +958,10 @@ html.ld-lock .hero * {
     --video: 5rem;
     --sound: 3rem;
   }
+  .tl-client {
+    width: 4.5rem;
+    margin-top: -2.5rem;
+  }
   .tl-heads {
     font-size: 0.68rem;
     line-height: 1.35;
@@ -956,7 +1006,6 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2rem;
   align-content: center;
-  align-items: center;
   min-height: 100vh;
   min-height: 100svh;
   padding-top: 5rem;
@@ -1157,6 +1206,16 @@ html.ld-lock .hero * {
   isolation: isolate;
 
 }
+/* The same faint line as the one above the stats */
+.contact::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--pad);
+  right: var(--pad);
+  height: 1px;
+  background: var(--line);
+}
 .contact .label {
   margin-bottom: 1.25rem;
 }
@@ -1328,12 +1387,7 @@ html.ld-lock .hero * {
 /* ---------- Screen sizes ---------- */
 @media (min-width: 800px) {
   .grade {
-    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-    gap: clamp(2rem, 4vw, 4.5rem);
-  }
-  .ba {
-    aspect-ratio: auto;
-    height: min(calc(100vh - 8rem), 48vw);
+    grid-template-columns: 5fr 7fr;
   }
   .about {
     grid-template-columns: minmax(0, 1fr) clamp(13rem, 32vw, 24rem);
@@ -1432,6 +1486,11 @@ html.ld-lock .hero * {
 @keyframes blink {
   50% {
     opacity: 0;
+  }
+}
+@keyframes shine {
+  from {
+    opacity: 0.65;
   }
 }
 @keyframes hm-scroll {
