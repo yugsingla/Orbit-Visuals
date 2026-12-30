@@ -6,7 +6,7 @@ export const profile = {
   email: "orbitvisualsofficial@gmail.com",
   location: "Remote, worldwide",
   availability: "Open to freelance",
-  photo: "images/portrait.jpg",
+  photo: "images/portrait.webp",
   // Opens when a visitor presses the space bar.
   showreel: "https://www.youtube.com/watch?v=bd_4UhUQrDg",
   // Every entry here is listed in the contact section.
@@ -38,8 +38,8 @@ export const stages = [
 export const grading = {
   title: "Log to final",
   text: "Footage is shot in log to protect highlights and shadow detail. I start with a colour space transform to Rec.709, then balance exposure and white point. Next comes contrast and tonal shaping with curves, followed by secondary corrections that isolate foliage, sky and skin for targeted hue and saturation control. Final refinements ensure consistent, natural skin tones. Drag the divider to compare log and final.",
-  before: "images/grade-log.jpg",
-  after: "images/grade-final.jpg",
+  before: "images/grade-log.webp",
+  after: "images/grade-final.webp",
 };
 
 export const about = {

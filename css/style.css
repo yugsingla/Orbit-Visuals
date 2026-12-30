@@ -820,14 +820,14 @@ html.ld-lock .hero * {
 /* One shot. The log frame is underneath, the graded one is wiped over it by --ungraded. */
 .tl-shot,
 .tl-shot::after {
-  background-image: url("../images/grade-log.jpg");
+  background-image: url("../images/grade-log.webp");
   background-size: 46rem auto;
 }
 .tl-shot::after {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: url("../images/grade-final.jpg");
+  background-image: url("../images/grade-final.webp");
   background-position: inherit;
   clip-path: inset(0 var(--ungraded, 100%) 0 0);
 }

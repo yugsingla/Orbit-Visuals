@@ -1,5 +1,5 @@
 import { html, useEffect, useRef } from "../lib/react.js";
-import { about, profile } from "../content.js";
+import { about, hero, profile } from "../content.js";
 import { reducedMotion } from "../effects.js";
 
 // Turns **words** into highlighted text.
@@ -49,7 +49,7 @@ export function About() {
         )}
       </div>
       <figure className="portrait">
-        <img src=${profile.photo} alt=${`Portrait of ${profile.name}`} loading="lazy" draggable="false" />
+        <img src=${profile.photo} alt=${`Illustrated portrait of ${profile.name}, ${hero.role.toLowerCase()}, wearing red headphones`} width="900" height="1200" loading="lazy" draggable="false" />
       </figure>
       <dl className="stats wide">
         ${about.stats.map(

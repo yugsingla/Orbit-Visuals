@@ -64,11 +64,11 @@ export function Grading() {
         onPointerMove=${(e) => e.buttons && drag(e)}
       >
         <div className="frame">
-          <img src=${grading.before} alt="Original log footage, before the grade" draggable="false" />
+          <img src=${grading.before} alt="Flat log footage of a photographer in an autumn forest, before color grading" width="1920" height="1080" loading="lazy" draggable="false" />
           <span className="mono tag r">Log</span>
         </div>
         <div className="frame" style=${{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>
-          <img src=${grading.after} alt="The same frame after color grading" draggable="false" />
+          <img src=${grading.after} alt="The same autumn forest shot after color grading by Yug Singla" width="1920" height="1080" loading="lazy" draggable="false" />
           <span className="mono tag">Graded</span>
         </div>
         <div className="divider" style=${{ left: `${split}%` }}>
