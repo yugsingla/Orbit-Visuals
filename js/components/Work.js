@@ -3,63 +3,6 @@ import { projects, stages } from "../content.js";
 import { reducedMotion } from "../effects.js";
 import { thumbnailProps, youtubeId } from "../youtube.js";
 
-const TRACKS = ["V1 Main cut", "V2 Graphics", "A1 Sound", "Color"];
-
-// What sits on each track at each stage, so the empty tracks show what the stage means.
-// v2: pieces as [left %, width %, kind]. A "clip" is a frame of the footage, a "title" is a graphic.
-// a1: how loud the sound is (raw recording, then the mix, then the final).
-// color: the footage straight from the camera in log, then graded.
-const CLIP_SPOTS = [
-  [0, 17],
-  [20, 17],
-  [40, 17],
-  [60, 17],
-  [80, 18],
-];
-const MIXED = [
-  [0, 22, "clip"],
-  [26, 20, "title"],
-  [50, 24, "clip"],
-  [78, 20, "title"],
-];
-const STAGE_TRACKS = [
-  { v2: CLIP_SPOTS.map(([left, width]) => [left, width, "clip"]), a1: "raw", color: "log" },
-  {
-    v2: [
-      [4, 26, "clip"],
-      [34, 30, "clip"],
-    ],
-    a1: "raw",
-    color: "log",
-  },
-  { v2: MIXED, a1: "mix", color: "log" },
-  { v2: MIXED, a1: "mix", color: "graded" },
-  { v2: MIXED, a1: "final", color: "graded" },
-];
-
-function StageTracks({ stage }) {
-  const { v2, a1, color } = STAGE_TRACKS[stage] ?? STAGE_TRACKS[0];
-  return html`
-    <div className="tl-lane" aria-hidden="true">
-      ${v2.map(
-        ([left, width, kind], i) => html`
-          <span
-            key=${left}
-            className=${`tl-bit ${kind} ${color}`}
-            style=${{ left: `${left}%`, width: `${width}%`, "--shift": `${(i * 29) % 100}%` }}
-          />
-        `,
-      )}
-    </div>
-    <div className="tl-lane" aria-hidden="true">
-      <span className=${`tl-bit wave ${a1}`} />
-    </div>
-    <div className="tl-lane" aria-hidden="true">
-      <span className=${`tl-bit strip ${color}`} />
-    </div>
-  `;
-}
-
 // One project. Hovering shows the thumbnail, then a muted preview behind the title.
 function ProjectRow({ project, onOpen }) {
   const [hot, setHot] = useState(false);
@@ -113,44 +56,123 @@ function ProjectRow({ project, onOpen }) {
         </span>
         <span className="mono muted">${project.id}</span>
         <span className="rt"><span className="big">${project.title}</span></span>
-        <span className="mono muted view">View</span>
       </button>
     </li>
   `;
 }
 
 const clamp = (n) => Math.min(1, Math.max(0, n));
-const easeInOut = (n) => (1 - Math.cos(Math.PI * n)) / 2;
+const mix = (a, b, t) => a + (b - a) * t;
+// How far along we are between two points, eased at both ends.
+const ease = (n, from, to) => {
+  const t = clamp((n - from) / (to - from));
+  return t * t * (3 - 2 * t);
+};
 
-// While the section is pinned, scrolling moves the timeline and its playhead.
-function useTimelineScrub(section, track, playhead) {
+const TRACKS = ["The process", "V1 Video", "A1 Sound", "A2 Sound"];
+
+// The six shots of the little edit under the cards. Numbers are % of the timeline.
+// raw: [left, width] as it comes off the camera. trim: [left, width] once the slack is cut off both ends.
+// level: how loud it was recorded. look: which part of the frame it shows.
+const SHOTS = [
+  { raw: [0, 15], trim: [2, 11], level: 0.9, look: "8% 30%" },
+  { raw: [17, 12], trim: [18, 9], level: 0.4, look: "50% 26%" },
+  { raw: [31, 18], trim: [35, 12.5], level: 0.7, look: "88% 62%" },
+  { raw: [51, 13], trim: [53, 9], level: 1, look: "46% 74%" },
+  { raw: [66, 16], trim: [68, 13], level: 0.35, look: "28% 88%" },
+  { raw: [84, 16], trim: [87, 11], level: 0.6, look: "68% 8%" },
+];
+const GAP = 0.35;
+const OVERLAP = 2.6; // how far a sound runs past its picture in an L or J cut
+const CUT_LENGTH = SHOTS.reduce((sum, shot) => sum + shot.trim[1] + GAP, -GAP);
+
+// Where every shot is at one moment. "at" runs from 0 to 5: one whole number per stage card.
+function drawEdit(at, pictures, sounds, laneStep, deliverWidth) {
+  const trimmed = ease(at, 1, 1.45);
+  const tightened = ease(at, 1.4, 1.95);
+  const fused = ease(at, 4, 4.3);
+  const packed = ease(at, 4.1, 4.85);
+  const scale = mix(1, deliverWidth / CUT_LENGTH, packed);
+  const offset = mix(0, 100 - deliverWidth, packed);
+  const place = (n) => offset + n * scale;
+  let next = 0;
+
+  SHOTS.forEach((shot, i) => {
+    const arrived = ease(at, i * 0.11, i * 0.11 + 0.4);
+    const width = mix(shot.raw[1], shot.trim[1], trimmed);
+    const left = mix(mix(shot.raw[0], shot.trim[0], trimmed), next, tightened);
+    next += shot.trim[1] + GAP;
+    const joined = i < SHOTS.length - 1 ? GAP * fused : 0;
+    const enter = `translate3d(${(1 - arrived) * 70}px, 0, 0)`;
+
+    const picture = pictures[i].style;
+    picture.left = `${place(left)}%`;
+    picture.width = `${(width + joined) * scale}%`;
+    picture.opacity = arrived;
+    picture.transform = enter;
+    // The grade wipes across the shots from left to right.
+    const graded = ease(at, 3.02 + i * 0.09, 3.4 + i * 0.09);
+    picture.setProperty("--ungraded", `${(1 - graded) * 100}%`);
+    picture.borderRadius = `${mix(5, 0, fused)}px`;
+
+    // Every second sound drops to A2 and runs under its neighbours: early in (J cut) and late out (L cut).
+    const second = i % 2 === 1;
+    const slid = second ? ease(at, 2.02 + i * 0.07, 2.45 + i * 0.07) : 0;
+    const spread = second ? ease(at, 2.3 + i * 0.07, 2.75 + i * 0.07) * OVERLAP : 0;
+    const spreadEnd = i === SHOTS.length - 1 ? 0 : spread;
+    const sound = sounds[i].style;
+    sound.left = `${place(left - spread)}%`;
+    sound.width = `${(width + spread + spreadEnd) * scale}%`;
+    sound.opacity = arrived;
+    sound.transform = `${enter} translateY(${slid * laneStep}px)`;
+    const mixed = ease(at, 3.3, 3.9);
+    sound.setProperty("--level", mix(shot.level, 0.85, mixed));
+    sound.setProperty("--ink", mix(0.5, 0.95, mixed));
+  });
+}
+
+// Scrolling through the section slides the cards and plays the edit under them.
+// The playhead crosses the screen at the pace that keeps it on the card for the current stage.
+function useProcess({ section, pin, cards, track, lanes, playhead }) {
   useEffect(() => {
-    if (reducedMotion() || !window.matchMedia("(min-width:761px)").matches) return;
-    // The track slides between these two points. The playhead travels before and after them.
-    const from = 0.12;
-    const to = 0.78;
+    const pictures = [...lanes.current.querySelectorAll(".tl-shot")];
+    const sounds = [...lanes.current.querySelectorAll(".tl-sound")];
+    const wide = window.matchMedia("(min-width:761px)");
+    const still = reducedMotion();
     let frame = 0;
     let last = 0;
+    let size;
+
+    const measure = () => {
+      const [, a1, a2] = lanes.current.children;
+      size = {
+        width: lanes.current.clientWidth,
+        card: track.current.lastElementChild.offsetWidth,
+        track: track.current.scrollWidth,
+        laneStep: a2.offsetTop - a1.offsetTop,
+      };
+    };
 
     const readScroll = () => {
-      const lead = window.innerHeight * 0.45;
-      const { top } = section.current.getBoundingClientRect();
-      return clamp((lead - top) / (section.current.offsetHeight - window.innerHeight + lead));
+      // On phones only the timeline is pinned, so it is measured on its own.
+      const box = (wide.matches ? section : pin).current;
+      const lead = window.innerHeight * 0.2;
+      return clamp((lead - box.getBoundingClientRect().top) / (box.offsetHeight - window.innerHeight + lead));
     };
 
     const draw = (p) => {
-      const body = track.current.parentElement;
-      const start = body.querySelector(".tl-heads").offsetWidth;
-      const rest = playhead.current.offsetLeft;
-      const end = body.clientWidth - 9;
-      const overflow = Math.max(0, track.current.scrollWidth - (body.clientWidth - start));
-      track.current.style.transform = `translateX(${-clamp((p - from) / (to - from)) * overflow}px)`;
-
-      let x = rest;
-      if (p < from) x = start + (rest - start) * easeInOut(p / from);
-      else if (p > to) x = rest + (end - rest) * easeInOut((p - to) / (1 - to));
-      playhead.current.style.transform = `translateX(${x - rest}px)`;
+      drawEdit(p * stages.length, pictures, sounds, size.laneStep, (size.card / size.width) * 100);
+      if (still) return;
+      track.current.style.transform = `translate3d(${-p * Math.max(0, size.track - size.width)}px, 0, 0)`;
+      playhead.current.style.transform = `translate3d(${p * size.width}px, 0, 0)`;
     };
+
+    measure();
+    if (still) {
+      // Less motion: show the finished edit and leave the cards to scroll sideways.
+      draw(0.8);
+      return;
+    }
 
     let target = readScroll();
     let current = target;
@@ -160,36 +182,44 @@ function useTimelineScrub(section, track, playhead) {
       const dt = Math.min(64, now - (last || now));
       last = now;
       const distance = target - current;
-      if (Math.abs(distance) < 3e-4) {
+      if (Math.abs(distance) < 2e-4) {
         current = target;
         last = 0;
       } else {
-        current += distance * (1 - Math.exp(-dt / 70));
+        current += distance * (1 - Math.exp(-dt / 110));
         frame = requestAnimationFrame(tick);
       }
       draw(current);
     };
     const onScroll = () => {
       target = readScroll();
-      frame ||= requestAnimationFrame(tick);
+      if (target !== current) frame ||= requestAnimationFrame(tick);
     };
+    const resize = new ResizeObserver(() => {
+      measure();
+      target = current = readScroll();
+      draw(current);
+    });
 
     draw(current);
+    resize.observe(cards.current);
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(frame);
+      resize.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
     };
   }, []);
 }
 
 export function Work({ onOpen }) {
   const section = useRef(null);
+  const pin = useRef(null);
+  const cards = useRef(null);
   const track = useRef(null);
+  const lanes = useRef(null);
   const playhead = useRef(null);
-  useTimelineScrub(section, track, playhead);
+  useProcess({ section, pin, cards, track, lanes, playhead });
 
   return html`
     <section id="work" ref=${section} className="pin">
@@ -201,29 +231,42 @@ export function Work({ onOpen }) {
             ${projects.map((p) => html`<${ProjectRow} key=${p.id} project=${p} onOpen=${onOpen} />`)}
           </ul>
         </div>
-        <div className="tl-frame">
-          <div className="tl-bar mono">
-            <span>Edit timeline: scroll to scrub</span>
-          </div>
-          <div className="tl-body">
+        <div ref=${pin} className="tl-pin">
+          <div className="tl-frame">
             <ul className="tl-heads mono">
-              ${TRACKS.map((name, i) => html`<li key=${name} className=${i === 3 ? "accent" : ""}>${name}</li>`)}
+              ${TRACKS.map((name) => html`<li key=${name}>${name}</li>`)}
             </ul>
-            <div ref=${playhead} className="tl-playhead" aria-hidden="true" />
-            <ol ref=${track} className="tl-track">
-              ${stages.map(
-                (stage, i) => html`
-                  <li key=${stage.title} className="tl-col">
-                    <div className=${`tl-clip${i % 2 ? " light" : ""}`}>
-                      <span className="mono">${String(i + 1).padStart(2, "0")} / V1</span>
-                      <h3>${stage.title}</h3>
-                      <p>${stage.text}</p>
-                    </div>
-                    <${StageTracks} stage=${i} />
-                  </li>
-                `,
-              )}
-            </ol>
+            <div className="tl-view">
+              <div ref=${cards} className="tl-cards">
+                <ol ref=${track} className="tl-track">
+                  ${stages.map(
+                    (stage, i) => html`
+                      <li key=${stage.title} className="tl-col">
+                        <div className=${`tl-clip${i % 2 ? " light" : ""}`}>
+                          <span className="mono">${String(i + 1).padStart(2, "0")}</span>
+                          <h3>${stage.title}</h3>
+                          <p>${stage.text}</p>
+                        </div>
+                      </li>
+                    `,
+                  )}
+                </ol>
+              </div>
+              <div ref=${lanes} className="tl-lanes" aria-hidden="true">
+                <div className="tl-lane video">
+                  ${SHOTS.map(
+                    ({ look }) => html`<span key=${look} className="tl-shot" style=${{ backgroundPosition: look }} />`,
+                  )}
+                </div>
+                <div className="tl-lane">
+                  ${SHOTS.map(
+                    ({ look }, i) => html`<span key=${look} className="tl-sound" style=${{ "--phase": `${i * -37}px` }} />`,
+                  )}
+                </div>
+                <div className="tl-lane" />
+              </div>
+              <div ref=${playhead} className="tl-playhead" aria-hidden="true" />
+            </div>
           </div>
         </div>
       </div>

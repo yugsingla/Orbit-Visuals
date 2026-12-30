@@ -69,7 +69,6 @@ export function Nav() {
           ${open ? "Close" : "Menu"}
         </button>
       </div>
-      <span className="nav-prog" aria-hidden="true" />
       ${
         open &&
         html`

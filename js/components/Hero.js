@@ -161,12 +161,12 @@ export function Hero() {
       </h1>
       <p className="hero-brand mono">${profile.name}</p>
       <p className="hero-role">${hero.role}</p>
-      <p className="hero-tag">${hero.tagline}</p>
       <${ClipStrip} />
       <div className="cta">
         <a className="btn primary" href="#work">Explore work</a>
         <a className="btn" href="#contact">DM me</a>
       </div>
+      <p className="hero-scroll">${hero.scroll}</p>
     </section>
   `;
 }

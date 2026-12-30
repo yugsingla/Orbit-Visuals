@@ -68,7 +68,7 @@ export function useScrollProgress() {
       frame = 0;
       const root = document.documentElement;
       root.style.setProperty("--hp", Math.min(1, window.scrollY / window.innerHeight));
-      // --sp is how far down the whole page we are, 0 to 1. The nav line and the background light follow it.
+      // --sp is how far down the whole page we are, 0 to 1. The background light follows it.
       const range = root.scrollHeight - window.innerHeight;
       root.style.setProperty("--sp", range > 0 ? Math.min(1, window.scrollY / range).toFixed(4) : 0);
     };

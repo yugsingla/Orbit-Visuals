@@ -15,10 +15,11 @@ export const profile = {
 
 export const hero = {
   role: "Video editor & motion designer",
-  tagline: "Crafting stories through motion & emotion",
+  // The faint line at the bottom of the first screen.
+  scroll: "Scroll, the good part is next",
 };
 
-// Shown in the hero clip strip and in "Selected work". Use any YouTube link.
+// Shown in the hero clip strip and in "My best projects". Use any YouTube link.
 export const projects = [
   { id: "01", title: "Brand Video", video: "https://www.youtube.com/watch?v=5wyuVaV00F8" },
   { id: "02", title: "Vox Animation", video: "https://www.youtube.com/watch?v=aBII2gDUi4k" },
