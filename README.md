@@ -5,7 +5,9 @@ The site at [orbitvisuals.in](https://orbitvisuals.in). GitHub Pages serves thes
 | Path | What it holds |
 | --- | --- |
 | `js/content.js` | All text, links and videos. **Start here to update the site.** |
-| `images/` | Portrait, color grading frames and the mouse cursor |
+| `images/` | Portrait, color grading frames, mouse cursor, icons and `share.jpg` (the picture shown when the link is shared) |
+| `index.html` | Page title, search description, facts for Google, and a plain copy of the text for search engines. Update it when `js/content.js` changes. |
+| `robots.txt`, `sitemap.xml` | Tell search engines what to read |
 | `css/style.css` | Colours, fonts and layout |
 | `js/components/` | One file per section of the page |
 | `js/effects.js`, `js/loader.js`, `js/youtube.js` | Scroll motion, intro screen, YouTube helpers |

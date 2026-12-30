@@ -17,6 +17,9 @@
   --r-md: 14px;
   --r-lg: 22px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Soft light on the black background: warm from the cream, a trace of the red */
+  --glow-warm: rgba(217, 199, 168, 0.13), rgba(217, 199, 168, 0.05) 38%, transparent 72%;
+  --glow-red: rgba(220, 27, 38, 0.13), rgba(220, 27, 38, 0.045) 40%, transparent 72%;
 }
 
 /* ---------- Base ---------- */
@@ -69,6 +72,28 @@ p {
 a:focus-visible,
 button:focus-visible {
   border-radius: var(--r-sm);
+}
+
+/* The plain copy of the page in index.html, for visitors without JavaScript */
+.static {
+  max-width: 44rem;
+  padding: 3rem var(--pad);
+}
+.static > *,
+.static section > * {
+  margin-bottom: 1rem;
+}
+.static a {
+  text-decoration: underline;
+}
+/* Text for search engines and screen readers only */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---------- Shared text and buttons ---------- */
@@ -392,7 +417,10 @@ html.ld-lock .hero * {
   min-height: 100dvh;
   padding: clamp(5.5rem, 11vh, 7.5rem) 0 clamp(2rem, 5vh, 3rem);
   overflow: hidden;
-  background: var(--base);
+  background:
+    radial-gradient(75% 70% at 50% -8%, var(--glow-warm)),
+    radial-gradient(50% 55% at 100% 100%, var(--glow-red)),
+    var(--base);
   border-bottom: 1px solid var(--section-line);
   text-align: center;
 }
@@ -531,7 +559,10 @@ html.ld-lock .hero * {
   border-bottom: 1px solid var(--section-line);
 }
 .pin-stage {
-  background: var(--base-alt);
+  background:
+    radial-gradient(60% 75% at 100% 0%, var(--glow-warm)),
+    radial-gradient(45% 60% at 0% 55%, var(--glow-red)),
+    var(--base-alt);
 }
 .anchor {
   position: absolute;
@@ -659,6 +690,7 @@ html.ld-lock .hero * {
 .tl-frame {
   display: flex;
   flex-direction: column;
+  background: var(--base-alt);
   border-top: 1px solid var(--line);
 }
 .tl-bar {
@@ -717,11 +749,6 @@ html.ld-lock .hero * {
   background: var(--accent);
   border-color: var(--accent);
   color: #14110f;
-}
-.tl-clip.hot {
-  background: #fff;
-  border-color: #fff;
-  color: var(--base);
 }
 .tl-clip h3 {
   margin: 0.2rem 0;
@@ -833,7 +860,7 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2rem;
   isolation: isolate;
-  background: var(--base);
+  background: radial-gradient(60% 80% at 0% 0%, var(--glow-warm)), var(--base);
 }
 .ba {
   position: relative;
@@ -922,7 +949,10 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2.2rem 2.5rem;
   isolation: isolate;
-  background: var(--base-alt);
+  background:
+    radial-gradient(55% 60% at 100% 30%, var(--glow-red)),
+    radial-gradient(60% 60% at 0% 100%, var(--glow-warm)),
+    var(--base-alt);
 }
 .about-head,
 .wide {
@@ -1021,7 +1051,7 @@ html.ld-lock .hero * {
   align-items: start;
   padding-bottom: 0;
   isolation: isolate;
-  background: var(--base);
+  background: radial-gradient(70% 75% at 80% 100%, var(--glow-warm)), var(--base);
   border-bottom: 0;
 }
 .contact .label {
@@ -1031,6 +1061,7 @@ html.ld-lock .hero * {
   margin: 0 0 1.75rem;
   font-family: var(--display);
   font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  font-weight: 400;
   letter-spacing: -0.02em;
   line-height: 1.05;
   text-wrap: balance;
@@ -1217,6 +1248,14 @@ html.ld-lock .hero * {
   }
 }
 @media (max-width: 760px) {
+  /* Keeps the text inside the screen edge on phones */
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stats {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
   .links,
   .tc,
   .nav-l .mono,

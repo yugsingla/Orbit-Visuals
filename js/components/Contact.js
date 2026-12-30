@@ -23,7 +23,7 @@ export function Contact() {
     <section id="contact" className="sec contact">
       <div className="ct-main">
         <h2 className="mono label">Contact</h2>
-        <p className="ct-title">${contact.title}</p>
+        <h3 className="ct-title">${contact.title}</h3>
         <p className="ct-copy muted">${contact.text}</p>
         <dl className="ct-info">
           ${details.map(

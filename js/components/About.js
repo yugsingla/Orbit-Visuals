@@ -12,7 +12,7 @@ export function About() {
     <section id="about" className="sec about">
       <div className="about-head">
         <h2 className="mono label">About</h2>
-        <p className="big2">${about.title}</p>
+        <h3 className="big2">${about.title}</h3>
       </div>
       <div className="about-body">
         ${about.paragraphs.map(

@@ -146,7 +146,8 @@ function ClipStrip() {
 export function Hero() {
   return html`
     <section className="hero">
-      <h1 aria-label=${profile.brand}>
+      <h1>
+        <span className="sr-only">${profile.brand}: ${profile.name}, ${hero.role}</span>
         ${profile.brand
           .toUpperCase()
           .split(" ")

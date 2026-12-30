@@ -160,7 +160,7 @@ export function Work({ onOpen }) {
               ${stages.map(
                 (stage, i) => html`
                   <li key=${stage.title} className="tl-col">
-                    <div className=${`tl-clip${i % 2 ? " light" : ""}${i === 2 ? " hot" : ""}`}>
+                    <div className=${`tl-clip${i % 2 ? " light" : ""}`}>
                       <span className="mono">${String(i + 1).padStart(2, "0")} / V1</span>
                       <h3>${stage.title}</h3>
                       <p>${stage.text}</p>
