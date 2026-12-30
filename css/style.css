@@ -1187,6 +1187,16 @@ html.ld-lock .hero * {
   isolation: isolate;
 
 }
+/* A faint line between Tools and Contact */
+.contact::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--pad);
+  right: var(--pad);
+  height: 1px;
+  background: var(--line);
+}
 .contact .label {
   margin-bottom: 1.25rem;
 }
