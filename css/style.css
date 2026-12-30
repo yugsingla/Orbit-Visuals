@@ -452,14 +452,20 @@ html.ld-lock .hero * {
 }
 
 /* ---------- Hero ---------- */
+/* The empty rows share out whatever height is left, so the content always spans the whole screen */
 .hero {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    minmax(1rem, 1.1fr) auto auto auto
+    minmax(0.75rem, 0.8fr) auto
+    minmax(0.75rem, 0.7fr) auto
+    minmax(1rem, 1fr) auto;
+  justify-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: clamp(5.25rem, 13vh, 9rem) 0 clamp(2rem, 5vh, 3rem);
+  padding: 3.5rem 0 clamp(1.25rem, 3.5vh, 2.25rem);
   overflow: hidden;
   text-align: center;
 }
@@ -468,6 +474,7 @@ html.ld-lock .hero * {
   z-index: 1;
 }
 .hero h1 {
+  grid-row: 2;
   padding: 0 var(--pad);
   font-family: var(--display);
   font-size: clamp(2.8rem, 10.5vw, 10rem);
@@ -489,7 +496,8 @@ html.ld-lock .hero * {
   display: inline-block;
 }
 .hero-brand {
-  margin: 0.5rem 0 0;
+  grid-row: 3;
+  margin: 0.8rem 0 0;
   color: var(--muted);
   font-size: 0.8rem;
   letter-spacing: 0.3em;
@@ -497,7 +505,8 @@ html.ld-lock .hero * {
   animation: fadeUp 0.9s 0.3s var(--ease) both;
 }
 .hero-role {
-  margin: 0.45rem 0 0;
+  grid-row: 4;
+  margin: 0.65rem 0 0;
   padding: 0 var(--pad);
   font-size: clamp(0.85rem, 1.4vw, 1.1rem);
   font-weight: 600;
@@ -509,16 +518,16 @@ html.ld-lock .hero * {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  grid-row: 8;
   gap: 0.75rem;
-  margin: clamp(0.75rem, 2vh, 1.25rem) 0 0;
   padding: 0 var(--pad);
   animation: fadeUp 0.9s 0.65s var(--ease) both;
 }
 
 /* The faint nudge at the bottom of the first screen */
 .hero-scroll {
-  margin-top: auto;
-  padding: 1.5rem var(--pad) 0;
+  grid-row: 10;
+  padding: 0 var(--pad);
   color: rgba(170, 162, 153, 0.5);
   font-size: 0.85rem;
   letter-spacing: 0.02em;
@@ -527,9 +536,9 @@ html.ld-lock .hero * {
 
 /* Scrolling clip strip */
 .hm {
+  grid-row: 6;
   width: 100%;
-  margin-top: clamp(0.5rem, 2vh, 1.1rem);
-  padding: 0.75rem 0;
+  padding: 0.4rem 0;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
@@ -546,7 +555,7 @@ html.ld-lock .hero * {
 .hm-card {
   position: relative;
   flex: none;
-  width: clamp(210px, 21.5vw, 400px);
+  width: clamp(240px, min(22.5vw, 42vh), 420px);
   aspect-ratio: 16/9;
   overflow: hidden;
   background: #000;
