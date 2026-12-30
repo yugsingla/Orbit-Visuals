@@ -22,14 +22,13 @@ export function Contact() {
   return html`
     <section id="contact" className="sec contact">
       <div className="ct-main">
-        <h2 className="mono label">Contact</h2>
-        <h3 className="ct-title">${contact.title}</h3>
-        <p className="ct-copy muted">${contact.text}</p>
+        <h2 className="big2">${contact.title}</h2>
+        <p className="ct-copy">${contact.text}</p>
         <dl className="ct-info">
           ${details.map(
             ([label, value]) => html`
               <div key=${label}>
-                <dt className="mono">${label}</dt>
+                <dt>${label}</dt>
                 <dd>${value}</dd>
               </div>
             `,
@@ -38,18 +37,17 @@ export function Contact() {
       </div>
       <aside className="ct-card">
         <h3>Get in touch</h3>
-        <p className="muted">Have a project in mind?</p>
-        <p className="muted">Let's talk.</p>
+        <p>Have a project in mind? Let's talk.</p>
         <div className="ct-meta">
-          <span className="mono muted">Average response time</span>
-          <span className="mono">${contact.responseTime}</span>
+          <span className="muted">Average response time</span>
+          <span>${contact.responseTime}</span>
         </div>
         ${instagram && html`<a className="btn primary" href=${instagram.href} ...${EXTERNAL}>Chat on Instagram</a>`}
         <a className="btn" href=${gmail} ...${EXTERNAL}>Send an email</a>
       </aside>
       <footer className="ct-foot">
         <div>
-          <span className="mono ct-brand">${profile.brand}</span>
+          <span className="ct-brand">${profile.brand}</span>
           <span className="muted">${contact.footer}</span>
         </div>
         <span className="muted">© ${new Date().getFullYear()} ${profile.name}. All rights reserved.</span>

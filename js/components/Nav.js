@@ -1,6 +1,5 @@
 import { html, useEffect, useRef, useState } from "../lib/react.js";
 import { profile } from "../content.js";
-import { reducedMotion } from "../effects.js";
 
 const LINKS = [
   ["work", "Work"],
@@ -10,24 +9,32 @@ const LINKS = [
   ["contact", "Contact"],
 ];
 
-// Running timecode at 24 frames per second, counted from page load.
+// Timecode at 24 frames per second. Scrolling the page scrubs it, from 0 to 1 minute.
 function Timecode() {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (reducedMotion()) return;
-    const start = performance.now();
+    let frame = 0;
     const pad = (n) => String(n).padStart(2, "0");
-    const timer = setInterval(() => {
-      const frames = Math.floor(((performance.now() - start) / 1000) * 24);
+    const update = () => {
+      frame = 0;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const frames = Math.round((range > 0 ? Math.min(1, window.scrollY / range) : 0) * 60 * 24);
       const seconds = Math.floor(frames / 24);
-      const minutes = Math.floor(seconds / 60);
-      ref.current.textContent = [Math.floor(minutes / 60), minutes % 60, seconds % 60, frames % 24].map(pad).join(":");
-    }, 80);
-    return () => clearInterval(timer);
+      ref.current.textContent = [0, Math.floor(seconds / 60), seconds % 60, frames % 24].map(pad).join(":");
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  return html`<span ref=${ref} className="mono tc" aria-hidden="true">00:00:00:00</span>`;
+  return html`<span ref=${ref} className="tc" aria-hidden="true">00:00:00:00</span>`;
 }
 
 export function Nav() {
@@ -37,7 +44,8 @@ export function Nav() {
     <header className="nav">
       <div className="nav-l">
         <span className="rec" aria-hidden="true" />
-        <span className="mono">${profile.brand} / Remote</span>
+        <span className="brand">${profile.brand}</span>
+        <span className="muted remote">Remote</span>
       </div>
       <div className="nav-r">
         <${Timecode} />

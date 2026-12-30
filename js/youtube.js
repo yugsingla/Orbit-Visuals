@@ -10,7 +10,7 @@ export function youtubeId(url) {
 
 // Props for an <img>: the largest thumbnail, or the smaller one when a video has no large version.
 export function thumbnailProps(id) {
-  const fallback = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  const fallback = `https://i.ytimg.com/vi/${id}/sddefault.jpg`;
   const useFallback = ({ currentTarget: img }) => {
     if (img.src !== fallback) img.src = fallback;
   };
