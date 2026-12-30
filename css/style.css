@@ -411,23 +411,6 @@ html.ld-lock .hero * {
 .links a[aria-current] {
   color: var(--text);
 }
-/* A small red dot marks the section you are in */
-.links a::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: 0.1rem;
-  width: 5px;
-  height: 5px;
-  margin-left: -2.5px;
-  border-radius: 50%;
-  background: var(--red);
-  transform: scale(0);
-  transition: transform 0.35s var(--ease);
-}
-.links a[aria-current]::after {
-  transform: scale(1);
-}
 .burger {
   display: none;
   padding: 0.4rem 0.2rem;
@@ -878,8 +861,8 @@ html.ld-lock .hero * {
   display: block;
   width: 100%;
   overflow: visible;
-  fill: rgba(217, 199, 168, calc(var(--got, 0) * 0.92));
-  stroke: var(--accent);
+  fill: rgba(220, 27, 38, calc(var(--got, 0) * 0.92));
+  stroke: color-mix(in srgb, var(--red) calc(var(--got, 0) * 100%), var(--accent));
   stroke-width: 2;
   stroke-linejoin: round;
 }
@@ -1002,14 +985,10 @@ html.ld-lock .hero * {
 }
 
 /* ---------- Color grading ---------- */
-/* Fills the screen, so the next section never shows under it */
 .grade {
   position: relative;
   display: grid;
   gap: 2rem;
-  align-content: center;
-  min-height: 100vh;
-  min-height: 100svh;
   padding-top: 5rem;
   padding-bottom: 3rem;
   scroll-margin-top: -64px;
@@ -1102,6 +1081,7 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2.2rem 2.5rem;
   isolation: isolate;
+  padding-top: 3.5rem;
   padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
 .wide {
@@ -1157,8 +1137,7 @@ html.ld-lock .hero * {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
+  padding-top: 1rem;
 }
 .stats dt {
   color: var(--accent);
@@ -1208,16 +1187,6 @@ html.ld-lock .hero * {
   isolation: isolate;
 
 }
-/* The same faint line as the one above the stats */
-.contact::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: var(--pad);
-  right: var(--pad);
-  height: 1px;
-  background: var(--line);
-}
 .contact .label {
   margin-bottom: 1.25rem;
 }
@@ -1238,8 +1207,6 @@ html.ld-lock .hero * {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.75rem 2rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--line);
 }
 .ct-info dt {
   margin-bottom: 0.35rem;
@@ -1389,13 +1356,32 @@ html.ld-lock .hero * {
 /* ---------- Screen sizes ---------- */
 @media (min-width: 800px) {
   .grade {
-    grid-template-columns: 5fr 7fr;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    gap: clamp(1.75rem, 3.4vw, 3.25rem);
+    /* The Color link stops with the picture in the middle of the screen, so its neighbours stay out of view */
+    scroll-margin-top: max(-64px, calc(50vh - 375px));
+  }
+  /* The text runs from the top of the picture to the bottom of it */
+  .grade > div:first-child {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .grade .label,
+  .grade .big2,
+  .grade .copy {
+    margin-bottom: 0;
+  }
+  .grade .copy {
+    font-size: clamp(0.9rem, 1.15vw, 1.12rem);
+    line-height: 1.55;
   }
   .about {
-    grid-template-columns: minmax(0, 1fr) clamp(13rem, 32vw, 24rem);
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 32vw, 27.5rem);
     column-gap: clamp(1.5rem, 4vw, 4rem);
   }
-  /* The heading sits in the text column, so the picture starts level with it */
+  /* The picture starts level with the heading, not with the small label above it */
   .about-head {
     grid-column: 1;
     grid-row: 1;
@@ -1409,7 +1395,14 @@ html.ld-lock .hero * {
     grid-row: 1 / span 2;
     align-self: start;
     justify-self: end;
-    width: min(100%, 24rem);
+    --inset: clamp(0rem, 9vw - 4rem, 4.7rem);
+    width: min(100% - var(--inset), 22.5rem);
+    margin: calc(2.79rem + 0.13 * clamp(2.4rem, 5.4vw, 5rem)) var(--inset) 0 0;
+  }
+}
+@media (min-width: 1200px) {
+  .grade .copy {
+    line-height: 2;
   }
 }
 @media (max-width: 860px) {
