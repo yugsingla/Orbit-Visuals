@@ -1,6 +1,5 @@
-import { html, useEffect, useRef, useState } from "../lib/react.js";
+import { html, useEffect, useState } from "../lib/react.js";
 import { profile } from "../content.js";
-import { reducedMotion } from "../effects.js";
 
 const LINKS = [
   ["work", "Work"],
@@ -10,44 +9,67 @@ const LINKS = [
   ["contact", "Contact"],
 ];
 
-// Running timecode at 24 frames per second, counted from page load.
-function Timecode() {
-  const ref = useRef(null);
+// Which section is on screen, so its link can light up.
+function useActiveSection() {
+  const [active, setActive] = useState("");
 
   useEffect(() => {
-    if (reducedMotion()) return;
-    const start = performance.now();
-    const pad = (n) => String(n).padStart(2, "0");
-    const timer = setInterval(() => {
-      const frames = Math.floor(((performance.now() - start) / 1000) * 24);
-      const seconds = Math.floor(frames / 24);
-      const minutes = Math.floor(seconds / 60);
-      ref.current.textContent = [Math.floor(minutes / 60), minutes % 60, seconds % 60, frames % 24].map(pad).join(":");
-    }, 80);
-    return () => clearInterval(timer);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const line = window.innerHeight * 0.4;
+      let current = "";
+      for (const [id] of LINKS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(current);
+    };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  return html`<span ref=${ref} className="mono tc" aria-hidden="true">00:00:00:00</span>`;
+  return active;
 }
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const active = useActiveSection();
 
   return html`
     <header className="nav">
-      <div className="nav-l">
-        <span className="rec" aria-hidden="true" />
-        <span className="mono">${profile.brand} / Remote</span>
-      </div>
+      <a
+        className="nav-brand"
+        href="./"
+        onClick=${(e) => {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      >
+        ${profile.brand}
+        <span className="nav-name">${profile.name}</span>
+      </a>
       <div className="nav-r">
-        <${Timecode} />
         <nav className="links" aria-label="Primary">
-          ${LINKS.map(([id, label]) => html`<a key=${id} href=${`#${id}`}>${label}</a>`)}
+          ${LINKS.map(
+            ([id, label]) =>
+              html`<a key=${id} href=${`#${id}`} aria-current=${active === id ? "true" : undefined}>${label}</a>`,
+          )}
         </nav>
         <button className="burger" aria-expanded=${open} aria-controls="mnav" onClick=${() => setOpen(!open)}>
           ${open ? "Close" : "Menu"}
         </button>
       </div>
+      <span className="nav-prog" aria-hidden="true" />
       ${
         open &&
         html`

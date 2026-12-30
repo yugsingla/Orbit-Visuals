@@ -5,6 +5,61 @@ import { thumbnailProps, youtubeId } from "../youtube.js";
 
 const TRACKS = ["V1 Main cut", "V2 Graphics", "A1 Sound", "Color"];
 
+// What sits on each track at each stage, so the empty tracks show what the stage means.
+// v2: pieces as [left %, width %, kind]. A "clip" is a frame of the footage, a "title" is a graphic.
+// a1: how loud the sound is (raw recording, then the mix, then the final).
+// color: the footage straight from the camera in log, then graded.
+const CLIP_SPOTS = [
+  [0, 17],
+  [20, 17],
+  [40, 17],
+  [60, 17],
+  [80, 18],
+];
+const MIXED = [
+  [0, 22, "clip"],
+  [26, 20, "title"],
+  [50, 24, "clip"],
+  [78, 20, "title"],
+];
+const STAGE_TRACKS = [
+  { v2: CLIP_SPOTS.map(([left, width]) => [left, width, "clip"]), a1: "raw", color: "log" },
+  {
+    v2: [
+      [4, 26, "clip"],
+      [34, 30, "clip"],
+    ],
+    a1: "raw",
+    color: "log",
+  },
+  { v2: MIXED, a1: "mix", color: "log" },
+  { v2: MIXED, a1: "mix", color: "graded" },
+  { v2: MIXED, a1: "final", color: "graded" },
+];
+
+function StageTracks({ stage }) {
+  const { v2, a1, color } = STAGE_TRACKS[stage] ?? STAGE_TRACKS[0];
+  return html`
+    <div className="tl-lane" aria-hidden="true">
+      ${v2.map(
+        ([left, width, kind], i) => html`
+          <span
+            key=${left}
+            className=${`tl-bit ${kind} ${color}`}
+            style=${{ left: `${left}%`, width: `${width}%`, "--shift": `${(i * 29) % 100}%` }}
+          />
+        `,
+      )}
+    </div>
+    <div className="tl-lane" aria-hidden="true">
+      <span className=${`tl-bit wave ${a1}`} />
+    </div>
+    <div className="tl-lane" aria-hidden="true">
+      <span className=${`tl-bit strip ${color}`} />
+    </div>
+  `;
+}
+
 // One project. Hovering shows the thumbnail, then a muted preview behind the title.
 function ProjectRow({ project, onOpen }) {
   const [hot, setHot] = useState(false);
@@ -141,7 +196,7 @@ export function Work({ onOpen }) {
       <span id="process" className="anchor" />
       <div className="pin-stage">
         <div className="pin-work">
-          <h2 className="mono label">Selected work</h2>
+          <h2 className="mono label">My best projects</h2>
           <ul className="rows">
             ${projects.map((p) => html`<${ProjectRow} key=${p.id} project=${p} onOpen=${onOpen} />`)}
           </ul>
@@ -149,7 +204,6 @@ export function Work({ onOpen }) {
         <div className="tl-frame">
           <div className="tl-bar mono">
             <span>Edit timeline: scroll to scrub</span>
-            <span className="muted">${stages.length} stages</span>
           </div>
           <div className="tl-body">
             <ul className="tl-heads mono">
@@ -165,9 +219,7 @@ export function Work({ onOpen }) {
                       <h3>${stage.title}</h3>
                       <p>${stage.text}</p>
                     </div>
-                    <div className="tl-lane" />
-                    <div className="tl-lane" />
-                    <div className="tl-lane dashed" />
+                    <${StageTracks} stage=${i} />
                   </li>
                 `,
               )}

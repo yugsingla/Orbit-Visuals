@@ -32,9 +32,33 @@ html {
   scroll-padding-top: 64px;
   background: var(--base);
 }
+/* One continuous background. Two soft lights drift slowly as the page scrolls, so no section has its own backdrop. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+body::before {
+  top: -48vmax;
+  right: -38vmax;
+  background: radial-gradient(closest-side, rgba(217, 199, 168, 0.11), rgba(217, 199, 168, 0.04) 55%, transparent);
+  transform: translate3d(calc(var(--sp, 0) * -28vw), calc(var(--sp, 0) * 70vh), 0);
+}
+body::after {
+  bottom: -52vmax;
+  left: -42vmax;
+  background: radial-gradient(closest-side, rgba(220, 27, 38, 0.1), rgba(220, 27, 38, 0.035) 55%, transparent);
+  transform: translate3d(calc(var(--sp, 0) * 38vw), calc(var(--sp, 0) * -60vh), 0);
+}
 body {
   position: relative;
-  background: var(--base);
+  background: transparent;
   color: var(--text);
   font-family: var(--sans);
   font-size: 1.0625rem;
@@ -183,7 +207,6 @@ button:focus-visible {
 }
 .sec {
   padding: clamp(3rem, 8vw, 6rem) var(--pad);
-  border-bottom: 1px solid var(--section-line);
 }
 .skip {
   position: absolute;
@@ -284,7 +307,6 @@ html.ld-lock,
 html.ld-lock body {
   overflow: hidden;
 }
-html.ld-lock .nav,
 html.ld-lock .hero,
 html.ld-lock .hero * {
   animation-play-state: paused !important;
@@ -327,6 +349,7 @@ html.ld-lock .hero * {
 }
 
 /* ---------- Navigation ---------- */
+/* A clear bar would cut the page in two. This one fades out under the links instead. */
 .nav {
   position: fixed;
   inset: 0 0 auto;
@@ -334,59 +357,92 @@ html.ld-lock .hero * {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem var(--pad);
-  background: rgba(12, 11, 10, 0.7);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
-  border-bottom: 1px solid var(--line);
+  height: 3.5rem;
+  padding: 0 var(--pad);
   animation: fadeIn 0.8s ease both;
 }
-.nav-l,
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.97), rgba(10, 10, 10, 0.94) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
+}
+.nav-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.nav-name {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .nav-r {
   display: flex;
   align-items: center;
   gap: 1.25rem;
 }
-.rec {
-  width: 8px;
-  height: 8px;
-  margin-right: 0.5rem;
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 4px rgba(220, 27, 38, 0.2);
-  animation: blink 1s steps(2) infinite;
-}
-.tc {
-  margin-right: 0.6rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
 .links {
   display: flex;
   gap: 0.25rem;
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
 .links a {
   position: relative;
-  padding: 0.45rem 0.8rem;
-  border-radius: var(--r-sm);
+  padding: 0.6rem 0.85rem;
   color: var(--muted);
-  transition:
-    color 0.25s,
-    background 0.25s;
+  transition: color 0.25s;
 }
-.links a:hover {
-  background: rgba(244, 240, 232, 0.07);
-  color: var(--accent);
+.links a:hover,
+.links a[aria-current] {
+  color: var(--text);
+}
+/* A small red dot marks the section you are in */
+.links a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 0.1rem;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--red);
+  transform: scale(0);
+  transition: transform 0.35s var(--ease);
+}
+.links a[aria-current]::after {
+  transform: scale(1);
+}
+/* A thin red line fills along the top edge of the screen as you scroll, like a playhead moving through the cut */
+.nav-prog {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--red);
+  opacity: 0.8;
+  transform: scaleX(var(--sp, 0));
+  transform-origin: left;
 }
 .burger {
   display: none;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  padding: 0.4rem 0.2rem;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 .mnav {
   position: absolute;
@@ -396,12 +452,12 @@ html.ld-lock .hero * {
   display: flex;
   flex-direction: column;
   background: var(--base);
-  border-bottom: 1px solid var(--line);
 }
 .mnav a {
   padding: 1rem var(--pad);
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
+  font-family: var(--display);
+  font-size: 1.6rem;
+  font-weight: 600;
 }
 .mnav a:hover {
   color: var(--accent);
@@ -417,11 +473,6 @@ html.ld-lock .hero * {
   min-height: 100dvh;
   padding: clamp(5.5rem, 11vh, 7.5rem) 0 clamp(2rem, 5vh, 3rem);
   overflow: hidden;
-  background:
-    radial-gradient(75% 70% at 50% -8%, var(--glow-warm)),
-    radial-gradient(50% 55% at 100% 100%, var(--glow-red)),
-    var(--base);
-  border-bottom: 1px solid var(--section-line);
   text-align: center;
 }
 .hero > * {
@@ -555,14 +606,6 @@ html.ld-lock .hero * {
 /* ---------- Selected work ---------- */
 .pin {
   position: relative;
-  background: var(--base-alt);
-  border-bottom: 1px solid var(--section-line);
-}
-.pin-stage {
-  background:
-    radial-gradient(60% 75% at 100% 0%, var(--glow-warm)),
-    radial-gradient(45% 60% at 0% 55%, var(--glow-red)),
-    var(--base-alt);
 }
 .anchor {
   position: absolute;
@@ -690,40 +733,37 @@ html.ld-lock .hero * {
 .tl-frame {
   display: flex;
   flex-direction: column;
-  background: var(--base-alt);
-  border-top: 1px solid var(--line);
 }
 .tl-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1rem;
-  border-bottom: 1px solid var(--line);
+  padding: 1rem var(--pad);
   color: var(--accent);
 }
 .tl-body {
   position: relative;
   display: flex;
   overflow-x: auto;
-  padding: 1rem 0 1.25rem;
+  padding: 1rem 0 1.75rem;
 }
 .tl-heads {
-  flex: 0 0 8.2rem;
+  flex: 0 0 calc(8.2rem + var(--pad));
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
   z-index: 2;
-  padding: 0 0.6rem;
-  background: var(--base-alt);
+  padding: 0 0.6rem 0 var(--pad);
+  background: linear-gradient(90deg, var(--base) 90%, transparent);
   color: var(--accent);
 }
 .tl-heads li {
   display: flex;
   align-items: center;
-  height: 1.7rem;
+  height: 2.3rem;
 }
 .tl-heads li:first-child {
-  height: 7.8rem;
+  height: 6.8rem;
 }
 .tl-track {
   display: flex;
@@ -738,8 +778,8 @@ html.ld-lock .hero * {
   border-right: 4px solid transparent;
 }
 .tl-clip {
-  height: 7.8rem;
-  padding: 1rem 1.1rem;
+  height: 6.8rem;
+  padding: 0.9rem 1.1rem;
   overflow: hidden;
   background: #1c1815;
   border: 1px solid var(--line);
@@ -753,7 +793,7 @@ html.ld-lock .hero * {
 .tl-clip h3 {
   margin: 0.2rem 0;
   font-family: var(--display);
-  font-size: 1.9rem;
+  font-size: 1.75rem;
   font-weight: 700;
   font-variation-settings: "opsz" 96;
   letter-spacing: -0.02em;
@@ -765,14 +805,71 @@ html.ld-lock .hero * {
   line-height: 1.35;
   opacity: 0.85;
 }
+/* The tracks under each stage show what that stage adds to the edit */
 .tl-lane {
-  height: 1.7rem;
-  background: #16130f;
-  border: 1px solid var(--line);
+  position: relative;
+  height: 2.3rem;
+  overflow: hidden;
+  background: rgba(244, 240, 232, 0.035);
   border-radius: var(--r-sm);
 }
-.tl-lane.dashed {
-  border-style: dashed;
+.tl-bit {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 5px;
+}
+/* A frame of the footage, raw from the camera (log) or graded */
+.tl-bit.clip {
+  background-size: 320% auto;
+  background-position: var(--shift, 0%) 45%;
+}
+.tl-bit.log {
+  background-image: url("../images/grade-log.jpg");
+}
+.tl-bit.graded {
+  background-image: url("../images/grade-final.jpg");
+}
+/* A title or graphic laid over the picture */
+.tl-bit.title {
+  background: var(--accent);
+}
+.tl-bit.title::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 46%;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 3px;
+  background: rgba(20, 17, 15, 0.55);
+}
+/* Sound: a waveform that gets fuller as the stage moves on */
+.tl-bit.wave {
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--accent);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28' viewBox='0 0 192 28' preserveAspectRatio='none'%3E%3Crect x='0' y='8' width='2' height='12' rx='1'/%3E%3Crect x='4' y='6' width='2' height='16' rx='1'/%3E%3Crect x='8' y='12' width='2' height='4' rx='1'/%3E%3Crect x='12' y='2' width='2' height='24' rx='1'/%3E%3Crect x='16' y='9' width='2' height='10' rx='1'/%3E%3Crect x='20' y='12' width='2' height='4' rx='1'/%3E%3Crect x='24' y='10' width='2' height='8' rx='1'/%3E%3Crect x='28' y='11' width='2' height='6' rx='1'/%3E%3Crect x='32' y='6' width='2' height='16' rx='1'/%3E%3Crect x='36' y='2' width='2' height='24' rx='1'/%3E%3Crect x='40' y='9' width='2' height='10' rx='1'/%3E%3Crect x='44' y='4' width='2' height='20' rx='1'/%3E%3Crect x='48' y='11' width='2' height='6' rx='1'/%3E%3Crect x='52' y='9' width='2' height='10' rx='1'/%3E%3Crect x='56' y='12' width='2' height='4' rx='1'/%3E%3Crect x='60' y='9' width='2' height='10' rx='1'/%3E%3Crect x='64' y='4' width='2' height='20' rx='1'/%3E%3Crect x='68' y='8' width='2' height='12' rx='1'/%3E%3Crect x='72' y='10' width='2' height='8' rx='1'/%3E%3Crect x='76' y='4' width='2' height='20' rx='1'/%3E%3Crect x='80' y='10' width='2' height='8' rx='1'/%3E%3Crect x='84' y='11' width='2' height='6' rx='1'/%3E%3Crect x='88' y='10' width='2' height='8' rx='1'/%3E%3Crect x='92' y='2' width='2' height='24' rx='1'/%3E%3Crect x='96' y='10' width='2' height='8' rx='1'/%3E%3Crect x='100' y='10' width='2' height='8' rx='1'/%3E%3Crect x='104' y='12' width='2' height='4' rx='1'/%3E%3Crect x='108' y='12' width='2' height='4' rx='1'/%3E%3Crect x='112' y='9' width='2' height='10' rx='1'/%3E%3Crect x='116' y='9' width='2' height='10' rx='1'/%3E%3Crect x='120' y='10' width='2' height='8' rx='1'/%3E%3Crect x='124' y='10' width='2' height='8' rx='1'/%3E%3Crect x='128' y='8' width='2' height='12' rx='1'/%3E%3Crect x='132' y='6' width='2' height='16' rx='1'/%3E%3Crect x='136' y='9' width='2' height='10' rx='1'/%3E%3Crect x='140' y='9' width='2' height='10' rx='1'/%3E%3Crect x='144' y='10' width='2' height='8' rx='1'/%3E%3Crect x='148' y='9' width='2' height='10' rx='1'/%3E%3Crect x='152' y='4' width='2' height='20' rx='1'/%3E%3Crect x='156' y='8' width='2' height='12' rx='1'/%3E%3Crect x='160' y='12' width='2' height='4' rx='1'/%3E%3Crect x='164' y='6' width='2' height='16' rx='1'/%3E%3Crect x='168' y='4' width='2' height='20' rx='1'/%3E%3Crect x='172' y='10' width='2' height='8' rx='1'/%3E%3Crect x='176' y='10' width='2' height='8' rx='1'/%3E%3Crect x='180' y='8' width='2' height='12' rx='1'/%3E%3Crect x='184' y='11' width='2' height='6' rx='1'/%3E%3Crect x='188' y='6' width='2' height='16' rx='1'/%3E%3C/svg%3E") 0 50% / 192px 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='28' viewBox='0 0 192 28' preserveAspectRatio='none'%3E%3Crect x='0' y='8' width='2' height='12' rx='1'/%3E%3Crect x='4' y='6' width='2' height='16' rx='1'/%3E%3Crect x='8' y='12' width='2' height='4' rx='1'/%3E%3Crect x='12' y='2' width='2' height='24' rx='1'/%3E%3Crect x='16' y='9' width='2' height='10' rx='1'/%3E%3Crect x='20' y='12' width='2' height='4' rx='1'/%3E%3Crect x='24' y='10' width='2' height='8' rx='1'/%3E%3Crect x='28' y='11' width='2' height='6' rx='1'/%3E%3Crect x='32' y='6' width='2' height='16' rx='1'/%3E%3Crect x='36' y='2' width='2' height='24' rx='1'/%3E%3Crect x='40' y='9' width='2' height='10' rx='1'/%3E%3Crect x='44' y='4' width='2' height='20' rx='1'/%3E%3Crect x='48' y='11' width='2' height='6' rx='1'/%3E%3Crect x='52' y='9' width='2' height='10' rx='1'/%3E%3Crect x='56' y='12' width='2' height='4' rx='1'/%3E%3Crect x='60' y='9' width='2' height='10' rx='1'/%3E%3Crect x='64' y='4' width='2' height='20' rx='1'/%3E%3Crect x='68' y='8' width='2' height='12' rx='1'/%3E%3Crect x='72' y='10' width='2' height='8' rx='1'/%3E%3Crect x='76' y='4' width='2' height='20' rx='1'/%3E%3Crect x='80' y='10' width='2' height='8' rx='1'/%3E%3Crect x='84' y='11' width='2' height='6' rx='1'/%3E%3Crect x='88' y='10' width='2' height='8' rx='1'/%3E%3Crect x='92' y='2' width='2' height='24' rx='1'/%3E%3Crect x='96' y='10' width='2' height='8' rx='1'/%3E%3Crect x='100' y='10' width='2' height='8' rx='1'/%3E%3Crect x='104' y='12' width='2' height='4' rx='1'/%3E%3Crect x='108' y='12' width='2' height='4' rx='1'/%3E%3Crect x='112' y='9' width='2' height='10' rx='1'/%3E%3Crect x='116' y='9' width='2' height='10' rx='1'/%3E%3Crect x='120' y='10' width='2' height='8' rx='1'/%3E%3Crect x='124' y='10' width='2' height='8' rx='1'/%3E%3Crect x='128' y='8' width='2' height='12' rx='1'/%3E%3Crect x='132' y='6' width='2' height='16' rx='1'/%3E%3Crect x='136' y='9' width='2' height='10' rx='1'/%3E%3Crect x='140' y='9' width='2' height='10' rx='1'/%3E%3Crect x='144' y='10' width='2' height='8' rx='1'/%3E%3Crect x='148' y='9' width='2' height='10' rx='1'/%3E%3Crect x='152' y='4' width='2' height='20' rx='1'/%3E%3Crect x='156' y='8' width='2' height='12' rx='1'/%3E%3Crect x='160' y='12' width='2' height='4' rx='1'/%3E%3Crect x='164' y='6' width='2' height='16' rx='1'/%3E%3Crect x='168' y='4' width='2' height='20' rx='1'/%3E%3Crect x='172' y='10' width='2' height='8' rx='1'/%3E%3Crect x='176' y='10' width='2' height='8' rx='1'/%3E%3Crect x='180' y='8' width='2' height='12' rx='1'/%3E%3Crect x='184' y='11' width='2' height='6' rx='1'/%3E%3Crect x='188' y='6' width='2' height='16' rx='1'/%3E%3C/svg%3E") 0 50% / 192px 100% repeat-x;
+}
+.tl-bit.wave.raw {
+  opacity: 0.3;
+}
+.tl-bit.wave.mix {
+  opacity: 0.6;
+}
+.tl-bit.wave.final {
+  opacity: 1;
+}
+/* Color: the footage as shot, flat and grey, then graded */
+.tl-bit.strip {
+  left: 0;
+  right: 0;
+  background-size: 100% auto;
+  background-position: 50% 42%;
 }
 .tl-playhead {
   display: none;
@@ -830,7 +927,7 @@ html.ld-lock .hero * {
     position: absolute;
     top: 0;
     bottom: 0;
-    left: calc(8.2rem + 13vw);
+    left: calc(8.2rem + var(--pad) + 13vw);
     z-index: 3;
     width: 2px;
     margin-left: -1px;
@@ -860,7 +957,6 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2rem;
   isolation: isolate;
-  background: radial-gradient(60% 80% at 0% 0%, var(--glow-warm)), var(--base);
 }
 .ba {
   position: relative;
@@ -949,35 +1045,34 @@ html.ld-lock .hero * {
   display: grid;
   gap: 2.2rem 2.5rem;
   isolation: isolate;
-  background:
-    radial-gradient(55% 60% at 100% 30%, var(--glow-red)),
-    radial-gradient(60% 60% at 0% 100%, var(--glow-warm)),
-    var(--base-alt);
+  padding-bottom: clamp(2.5rem, 5vw, 4rem);
 }
-.about-head,
 .wide {
   grid-column: 1/-1;
 }
-.about-head {
-  margin-bottom: -1.25rem;
-}
 .about-head .big2 {
   margin-bottom: 0;
+  font-size: clamp(2.4rem, 5.4vw, 5rem);
 }
 .about-body p {
   margin-bottom: 1.1rem;
 }
+/* The words marked with ** in js/content.js. A soft red highlight sweeps across them once, when their paragraph scrolls into view. */
 .hl {
-  padding-bottom: 1px;
-  background: linear-gradient(var(--red), var(--red)) 0 100%/100% 2px no-repeat;
+  padding: 0.04em 0.22em;
+  margin: 0 -0.22em;
+  border-radius: 4px;
+  background: linear-gradient(rgba(220, 27, 38, 0.22), rgba(220, 27, 38, 0.22)) 0 0 / 0% 100% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
   color: inherit;
   transition:
-    color 0.4s var(--ease),
-    text-shadow 0.5s var(--ease);
+    background-size 1.2s var(--ease) var(--hd, 0ms),
+    color 0.6s var(--ease) var(--hd, 0ms);
 }
-.hl:hover {
-  color: var(--accent);
-  text-shadow: 0 0 22px rgba(217, 199, 168, 0.55);
+.hl.lit {
+  background-size: 100% 100%;
+  color: var(--text);
 }
 .portrait {
   width: 100%;
@@ -997,6 +1092,9 @@ html.ld-lock .hero * {
   height: 100%;
   object-fit: cover;
   object-position: 50% 18%;
+}
+.tools-box {
+  margin-top: clamp(2rem, 5vw, 4.5rem);
 }
 .stats {
   display: grid;
@@ -1051,8 +1149,7 @@ html.ld-lock .hero * {
   align-items: start;
   padding-bottom: 0;
   isolation: isolate;
-  background: radial-gradient(70% 75% at 80% 100%, var(--glow-warm)), var(--base);
-  border-bottom: 0;
+
 }
 .contact .label {
   margin-bottom: 1.25rem;
@@ -1091,6 +1188,7 @@ html.ld-lock .hero * {
   color: var(--accent);
 }
 .ct-card {
+  margin-top: clamp(3rem, 6.5vw, 6rem);
   padding: clamp(1.5rem, 3vw, 2.25rem);
   background: rgba(244, 240, 232, 0.025);
   border: 1px solid var(--line);
@@ -1227,12 +1325,21 @@ html.ld-lock .hero * {
     grid-template-columns: 5fr 7fr;
   }
   .about {
-    grid-template-columns: minmax(0, 60ch) minmax(0, 1fr);
-    column-gap: 1rem;
+    grid-template-columns: minmax(0, 1fr) clamp(13rem, 32vw, 24rem);
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+  }
+  /* The heading sits in the text column, so the picture starts level with it */
+  .about-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .about-body {
+    grid-column: 1;
+    grid-row: 2;
   }
   .portrait {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1 / span 2;
     align-self: start;
     justify-self: end;
     width: min(100%, 24rem);
@@ -1257,21 +1364,12 @@ html.ld-lock .hero * {
     gap: 1.25rem;
   }
   .links,
-  .tc,
-  .nav-l .mono,
+  .nav-name,
   .row .view {
     display: none;
   }
   .burger {
     display: block;
-  }
-  .rec {
-    margin: 0;
-  }
-  .nav-l::after {
-    content: "Yug Singla";
-    font-family: var(--mono);
-    font-size: 0.8rem;
   }
   .hero h1 {
     font-size: clamp(2.6rem, 13vw, 5rem);

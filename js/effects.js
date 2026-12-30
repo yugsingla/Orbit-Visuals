@@ -66,7 +66,11 @@ export function useScrollProgress() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      document.documentElement.style.setProperty("--hp", Math.min(1, window.scrollY / window.innerHeight));
+      const root = document.documentElement;
+      root.style.setProperty("--hp", Math.min(1, window.scrollY / window.innerHeight));
+      // --sp is how far down the whole page we are, 0 to 1. The nav line and the background light follow it.
+      const range = root.scrollHeight - window.innerHeight;
+      root.style.setProperty("--sp", range > 0 ? Math.min(1, window.scrollY / range).toFixed(4) : 0);
     };
     const onScroll = () => {
       frame ||= requestAnimationFrame(update);

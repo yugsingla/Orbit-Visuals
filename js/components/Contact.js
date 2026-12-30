@@ -10,7 +10,7 @@ const handle = (url) => `@${url.replace(/\/+$/, "").split("/").pop()}`;
 
 export function Contact() {
   const details = [
-    ["Email", html`<a href=${`mailto:${profile.email}`}>${profile.email}</a>`],
+    ["Email", html`<a href=${gmail} ...${EXTERNAL}>${profile.email}</a>`],
     ...profile.socials.map((s) => [
       s.label,
       html`<a href=${s.href} ...${EXTERNAL}>${s === instagram ? handle(s.href) : profile.name}</a>`,
