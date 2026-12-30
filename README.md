@@ -15,3 +15,5 @@ The site at [orbitvisuals.in](https://orbitvisuals.in). GitHub Pages serves thes
 | `CNAME` | Connects the custom domain. Do not delete. |
 
 To view it on your computer, run `npx serve` in this folder and open the address it prints. Opening `index.html` by double-clicking does not work, because browsers block JavaScript modules in local files.
+
+Changes merged into `main` go live on their own, usually within a couple of minutes.
